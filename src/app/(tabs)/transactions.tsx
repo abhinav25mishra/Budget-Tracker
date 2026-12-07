@@ -1,180 +1,446 @@
-import { Image } from 'expo-image';
-import { SymbolView } from 'expo-symbols';
-import { Platform, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+// Budget Tracker - Transactions Screen
 
-import { ExternalLink } from '@/components/external-link';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Collapsible } from '@/components/ui/collapsible';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { useState } from 'react';
 
-export default function TabTwoScreen() {
-  const safeAreaInsets = useSafeAreaInsets();
-  const insets = {
-    ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
-  };
-  const theme = useTheme();
+import {
+  Pressable,
+  View,
+} from 'react-native';
 
-  const contentPlatformStyle = Platform.select({
-    android: {
-      paddingTop: insets.top,
-      paddingLeft: insets.left,
-      paddingRight: insets.right,
-      paddingBottom: insets.bottom,
-    },
-    web: {
-      paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
-    },
-  });
+import { Ionicons } from '@expo/vector-icons';
+
+import AppButton from '@/components/ui/AppButton';
+import AppCard from '@/components/ui/AppCard';
+import AppInput from '@/components/ui/AppInput';
+import AppText from '@/components/ui/AppText';
+import ScreenContainer from '@/components/ui/ScreenContainer';
+
+import { useAppTheme } from '@/hooks/useAppTheme';
+
+type TransactionFilter =
+  | 'all'
+  | 'income'
+  | 'expense';
+
+const filters: {
+  label: string;
+  value: TransactionFilter;
+}[] = [
+  {
+    label: 'All',
+    value: 'all',
+  },
+  {
+    label: 'Income',
+    value: 'income',
+  },
+  {
+    label: 'Expenses',
+    value: 'expense',
+  },
+];
+
+export default function TransactionsScreen() {
+  const {
+    colors,
+    spacing,
+    borderRadius,
+    layout,
+  } = useAppTheme();
+
+  const [searchQuery, setSearchQuery] =
+    useState('');
+
+  const [selectedFilter, setSelectedFilter] =
+    useState<TransactionFilter>('all');
+
+  // Temporary values until SQLite integration.
+
+  const totalIncome = 0;
+  const totalExpenses = 0;
+  const transactionCount = 0;
+
+  const formatCurrency = (amount: number) =>
+    amount.toLocaleString('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
+  const hasSearch =
+    searchQuery.trim().length > 0;
+
+  const emptyTitle = hasSearch
+    ? 'No matching transactions'
+    : selectedFilter === 'income'
+      ? 'No income recorded'
+      : selectedFilter === 'expense'
+        ? 'No expenses recorded'
+        : 'No transactions yet';
+
+  const emptyDescription = hasSearch
+    ? 'Try a different search term.'
+    : 'Your transaction history will appear here once you start tracking your finances.';
 
   return (
-    <ScrollView
-      style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
-      contentContainerStyle={[styles.contentContainer, contentPlatformStyle]}>
-      <ThemedView style={styles.container}>
-        <ThemedView style={styles.titleContainer}>
-          <ThemedText type="subtitle">Explore</ThemedText>
-          <ThemedText style={styles.centerText} themeColor="textSecondary">
-            This starter app includes example{'\n'}code to help you get started.
-          </ThemedText>
+    <ScreenContainer
+      keyboardAvoiding
+      contentContainerStyle={{
+        gap: spacing.xl,
+      }}
+    >
+      {/* Screen Header */}
 
-          <ExternalLink href="https://docs.expo.dev" asChild>
-            <Pressable style={({ pressed }) => pressed && styles.pressed}>
-              <ThemedView type="backgroundElement" style={styles.linkButton}>
-                <ThemedText type="link">Expo documentation</ThemedText>
-                <SymbolView
-                  tintColor={theme.text}
-                  name={{ ios: 'arrow.up.right.square', android: 'link', web: 'link' }}
-                  size={12}
+      <View
+        style={{
+          gap: spacing.xs,
+        }}
+      >
+        <AppText variant="heading">
+          Transactions
+        </AppText>
+
+        <AppText color="textSecondary">
+          Track and manage your money
+        </AppText>
+      </View>
+
+      {/* Financial Summary */}
+
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: spacing.md,
+        }}
+      >
+        {/* Total Income */}
+
+        <AppCard
+          variant="outlined"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            gap: spacing.sm,
+          }}
+        >
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: borderRadius.md,
+              backgroundColor:
+                colors.incomeBackground,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons
+              name="arrow-down-outline"
+              size={22}
+              color={colors.income}
+            />
+          </View>
+
+          <AppText
+            variant="caption"
+            color="textSecondary"
+          >
+            Total income
+          </AppText>
+
+          <AppText
+            variant="title"
+            color="income"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {formatCurrency(totalIncome)}
+          </AppText>
+        </AppCard>
+
+        {/* Total Expenses */}
+
+        <AppCard
+          variant="outlined"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            gap: spacing.sm,
+          }}
+        >
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: borderRadius.md,
+              backgroundColor:
+                colors.expenseBackground,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons
+              name="arrow-up-outline"
+              size={22}
+              color={colors.expense}
+            />
+          </View>
+
+          <AppText
+            variant="caption"
+            color="textSecondary"
+          >
+            Total expenses
+          </AppText>
+
+          <AppText
+            variant="title"
+            color="expense"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {formatCurrency(totalExpenses)}
+          </AppText>
+        </AppCard>
+      </View>
+
+      {/* Search and Filters */}
+
+      <View
+        style={{
+          gap: spacing.md,
+        }}
+      >
+        <AppInput
+          placeholder="Search transactions..."
+          accessibilityLabel="Search transactions"
+          value={searchQuery}
+          onChangeText={setSearchQuery}
+          autoCapitalize="none"
+          autoCorrect={false}
+          returnKeyType="search"
+          leftIcon={
+            <Ionicons
+              name="search-outline"
+              size={22}
+              color={colors.textMuted}
+            />
+          }
+          rightIcon={
+            searchQuery.length > 0 ? (
+              <Pressable
+                onPress={() => setSearchQuery('')}
+                accessibilityRole="button"
+                accessibilityLabel="Clear search"
+                hitSlop={10}
+                style={{
+                  minWidth:
+                    layout.minimumTouchSize,
+                  minHeight:
+                    layout.minimumTouchSize,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Ionicons
+                  name="close-circle-outline"
+                  size={22}
+                  color={colors.textMuted}
                 />
-              </ThemedView>
-            </Pressable>
-          </ExternalLink>
-        </ThemedView>
+              </Pressable>
+            ) : undefined
+          }
+        />
 
-        <ThemedView style={styles.sectionsWrapper}>
-          <Collapsible title="File-based routing">
-            <ThemedText type="small">
-              This app has two screens: <ThemedText type="code">src/app/index.tsx</ThemedText> and{' '}
-              <ThemedText type="code">src/app/explore.tsx</ThemedText>
-            </ThemedText>
-            <ThemedText type="small">
-              The layout file in <ThemedText type="code">src/app/_layout.tsx</ThemedText> sets up
-              the tab navigator.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/router/introduction">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+        {/* Transaction Type Filters */}
 
-          <Collapsible title="Android, iOS, and web support">
-            <ThemedView type="backgroundElement" style={styles.collapsibleContent}>
-              <ThemedText type="small">
-                You can open this project on Android, iOS, and the web. To open the web version,
-                press <ThemedText type="smallBold">w</ThemedText> in the terminal running this
-                project.
-              </ThemedText>
-              <Image
-                source={require('@/assets/images/tutorial-web.png')}
-                style={styles.imageTutorial}
-              />
-            </ThemedView>
-          </Collapsible>
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: spacing.sm,
+          }}
+        >
+          {filters.map((filter) => {
+            const isSelected =
+              selectedFilter === filter.value;
 
-          <Collapsible title="Images">
-            <ThemedText type="small">
-              For static images, you can use the <ThemedText type="code">@2x</ThemedText> and{' '}
-              <ThemedText type="code">@3x</ThemedText> suffixes to provide files for different
-              screen densities.
-            </ThemedText>
-            <Image source={require('@/assets/images/react-logo.png')} style={styles.imageReact} />
-            <ExternalLink href="https://reactnative.dev/docs/images">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+            return (
+              <Pressable
+                key={filter.value}
+                onPress={() =>
+                  setSelectedFilter(filter.value)
+                }
+                accessibilityRole="button"
+                accessibilityState={{
+                  selected: isSelected,
+                }}
+                style={({ pressed }) => ({
+                  flex: 1,
 
-          <Collapsible title="Light and dark mode components">
-            <ThemedText type="small">
-              This template has light and dark mode support. The{' '}
-              <ThemedText type="code">useColorScheme()</ThemedText> hook lets you inspect what the
-              user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-            </ThemedText>
-            <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-              <ThemedText type="linkPrimary">Learn more</ThemedText>
-            </ExternalLink>
-          </Collapsible>
+                  minHeight:
+                    layout.minimumTouchSize,
 
-          <Collapsible title="Animations">
-            <ThemedText type="small">
-              This template includes an example of an animated component. The{' '}
-              <ThemedText type="code">src/components/ui/collapsible.tsx</ThemedText> component uses
-              the powerful <ThemedText type="code">react-native-reanimated</ThemedText> library to
-              animate opening this hint.
-            </ThemedText>
-          </Collapsible>
-        </ThemedView>
-        {Platform.OS === 'web' && <WebBadge />}
-      </ThemedView>
-    </ScrollView>
+                  alignItems: 'center',
+
+                  justifyContent: 'center',
+
+                  paddingHorizontal: spacing.sm,
+
+                  paddingVertical: spacing.sm,
+
+                  borderRadius: borderRadius.md,
+
+                  borderWidth: 1,
+
+                  borderColor: isSelected
+                    ? colors.primary
+                    : colors.border,
+
+                  backgroundColor: isSelected
+                    ? colors.primary
+                    : colors.surface,
+
+                  opacity: pressed ? 0.75 : 1,
+                })}
+              >
+                <AppText
+                  variant="label"
+                  align="center"
+                  color={
+                    isSelected
+                      ? 'onPrimary'
+                      : 'textSecondary'
+                  }
+                >
+                  {filter.label}
+                </AppText>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Transaction History */}
+
+      <View
+        style={{
+          gap: spacing.md,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: spacing.sm,
+          }}
+        >
+          <AppText variant="title">
+            Transaction history
+          </AppText>
+
+          <AppText
+            variant="caption"
+            color="textMuted"
+          >
+            {transactionCount} records
+          </AppText>
+        </View>
+
+        {/* Empty Transaction State */}
+
+        <AppCard
+          variant="outlined"
+          padding="large"
+          style={{
+            alignItems: 'center',
+            gap: spacing.md,
+          }}
+        >
+          <View
+            style={{
+              width: 72,
+              height: 72,
+              borderRadius: borderRadius.full,
+              backgroundColor:
+                colors.surfaceVariant,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons
+              name={
+                hasSearch
+                  ? 'search-outline'
+                  : selectedFilter === 'income'
+                    ? 'arrow-down-outline'
+                    : selectedFilter === 'expense'
+                      ? 'arrow-up-outline'
+                      : 'receipt-outline'
+              }
+              size={36}
+              color={colors.textMuted}
+            />
+          </View>
+
+          <AppText
+            variant="subtitle"
+            align="center"
+          >
+            {emptyTitle}
+          </AppText>
+
+          <AppText
+            color="textSecondary"
+            align="center"
+          >
+            {emptyDescription}
+          </AppText>
+
+          {(hasSearch ||
+            selectedFilter !== 'all') && (
+            <AppButton
+              title="Clear filters"
+              variant="ghost"
+              onPress={() => {
+                setSearchQuery('');
+                setSelectedFilter('all');
+              }}
+            />
+          )}
+        </AppCard>
+      </View>
+
+      {/* Add Transaction Button */}
+
+      <View
+        style={{
+          gap: spacing.sm,
+        }}
+      >
+        <AppButton
+          title="Add transaction"
+          variant="primary"
+          fullWidth
+          disabled
+          leftIcon={
+            <Ionicons
+              name="add-circle-outline"
+              size={22}
+              color={colors.onPrimary}
+            />
+          }
+        />
+
+        <AppText
+          variant="caption"
+          color="textMuted"
+          align="center"
+        >
+          Transaction entry will be available soon.
+        </AppText>
+      </View>
+    </ScreenContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-  },
-  container: {
-    maxWidth: MaxContentWidth,
-    flexGrow: 1,
-  },
-  titleContainer: {
-    gap: Spacing.three,
-    alignItems: 'center',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.six,
-  },
-  centerText: {
-    textAlign: 'center',
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  linkButton: {
-    flexDirection: 'row',
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.two,
-    borderRadius: Spacing.five,
-    justifyContent: 'center',
-    gap: Spacing.one,
-    alignItems: 'center',
-  },
-  sectionsWrapper: {
-    gap: Spacing.five,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.three,
-  },
-  collapsibleContent: {
-    alignItems: 'center',
-  },
-  imageTutorial: {
-    width: '100%',
-    aspectRatio: 296 / 171,
-    borderRadius: Spacing.three,
-    marginTop: Spacing.two,
-  },
-  imageReact: {
-    width: 100,
-    height: 100,
-    alignSelf: 'center',
-  },
-});

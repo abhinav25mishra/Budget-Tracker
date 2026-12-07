@@ -1,98 +1,367 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// Budget Tracker - Home Dashboard
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { View } from 'react-native';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+import { Ionicons } from '@expo/vector-icons';
+
+import AppButton from '@/components/ui/AppButton';
+import AppCard from '@/components/ui/AppCard';
+import AppText from '@/components/ui/AppText';
+import ScreenContainer from '@/components/ui/ScreenContainer';
+
+import { useAppTheme } from '@/hooks/useAppTheme';
 
 export default function HomeScreen() {
+  const {
+    colors,
+    spacing,
+    borderRadius,
+  } = useAppTheme();
+
+  // Temporary values until SQLite integration.
+
+  const totalBalance = 0;
+  const totalIncome = 0;
+  const totalExpenses = 0;
+
+  const formatCurrency = (amount: number) =>
+    amount.toLocaleString('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <ScreenContainer
+      contentContainerStyle={{
+        gap: spacing.xl,
+      }}
+    >
+      {/* Dashboard Header */}
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      <View
+        style={{
+          gap: spacing.xs,
+        }}
+      >
+        <AppText variant="heading">
+          Budget Tracker
+        </AppText>
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+        <AppText color="textSecondary">
+          Your personal financial overview
+        </AppText>
+      </View>
+
+      {/* Total Balance Card */}
+
+      <AppCard
+        style={{
+          backgroundColor: colors.primary,
+          borderRadius: borderRadius.xl,
+          gap: spacing.md,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <AppText
+            variant="subtitle"
+            color="onPrimary"
+          >
+            Total balance
+          </AppText>
+
+          <Ionicons
+            name="wallet-outline"
+            size={28}
+            color={colors.onPrimary}
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <AppText
+          variant="display"
+          color="onPrimary"
+        >
+          {formatCurrency(totalBalance)}
+        </AppText>
+
+        <AppText
+          variant="caption"
+          color="onPrimary"
+        >
+          Across all your accounts
+        </AppText>
+      </AppCard>
+
+      {/* Income and Expense Summary */}
+
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: spacing.md,
+        }}
+      >
+        {/* Income Card */}
+
+        <AppCard
+          variant="outlined"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            gap: spacing.sm,
+          }}
+        >
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: borderRadius.md,
+              backgroundColor:
+                colors.incomeBackground,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons
+              name="arrow-down-outline"
+              size={22}
+              color={colors.income}
+            />
+          </View>
+
+          <AppText
+            variant="caption"
+            color="textSecondary"
+          >
+            Income
+          </AppText>
+
+          <AppText
+            variant="title"
+            color="income"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {formatCurrency(totalIncome)}
+          </AppText>
+        </AppCard>
+
+        {/* Expense Card */}
+
+        <AppCard
+          variant="outlined"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            gap: spacing.sm,
+          }}
+        >
+          <View
+            style={{
+              width: 40,
+              height: 40,
+              borderRadius: borderRadius.md,
+              backgroundColor:
+                colors.expenseBackground,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons
+              name="arrow-up-outline"
+              size={22}
+              color={colors.expense}
+            />
+          </View>
+
+          <AppText
+            variant="caption"
+            color="textSecondary"
+          >
+            Expenses
+          </AppText>
+
+          <AppText
+            variant="title"
+            color="expense"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+          >
+            {formatCurrency(totalExpenses)}
+          </AppText>
+        </AppCard>
+      </View>
+
+      {/* Safe to Spend Card */}
+
+      <AppCard
+        variant="outlined"
+        style={{
+          gap: spacing.md,
+        }}
+      >
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.sm,
+          }}
+        >
+          <Ionicons
+            name="shield-checkmark-outline"
+            size={26}
+            color={colors.primary}
+          />
+
+          <AppText variant="subtitle">
+            Safe to spend today
+          </AppText>
+        </View>
+
+        <AppText
+          variant="heading"
+          color="primary"
+        >
+          Not calculated
+        </AppText>
+
+        <AppText
+          variant="caption"
+          color="textSecondary"
+        >
+          Set up your budget to get started.
+        </AppText>
+      </AppCard>
+
+      {/* Quick Actions */}
+
+      <View
+        style={{
+          gap: spacing.md,
+        }}
+      >
+        <AppText variant="title">
+          Quick actions
+        </AppText>
+
+        <View
+          style={{
+            flexDirection: 'row',
+            gap: spacing.md,
+          }}
+        >
+          <View style={{ flex: 1 }}>
+            <AppButton
+              title="Add income"
+              variant="primary"
+              fullWidth
+              disabled
+              leftIcon={
+                <Ionicons
+                  name="add"
+                  size={18}
+                  color={colors.onPrimary}
+                />
+              }
+            />
+          </View>
+
+          <View style={{ flex: 1 }}>
+            <AppButton
+              title="Add expense"
+              variant="outlined"
+              fullWidth
+              disabled
+              leftIcon={
+                <Ionicons
+                  name="add"
+                  size={18}
+                  color={colors.primary}
+                />
+              }
+            />
+          </View>
+        </View>
+
+        <AppText
+          variant="caption"
+          color="textMuted"
+        >
+          Transaction entry will be available soon.
+        </AppText>
+      </View>
+
+      {/* Recent Transactions */}
+
+      <View
+        style={{
+          gap: spacing.md,
+        }}
+      >
+        <AppText variant="title">
+          Recent transactions
+        </AppText>
+
+        <AppCard
+          variant="outlined"
+          padding="large"
+          style={{
+            alignItems: 'center',
+            gap: spacing.md,
+          }}
+        >
+          <View
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: borderRadius.full,
+              backgroundColor:
+                colors.surfaceVariant,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Ionicons
+              name="receipt-outline"
+              size={32}
+              color={colors.textMuted}
+            />
+          </View>
+
+          <AppText
+            variant="subtitle"
+            align="center"
+          >
+            No transactions yet
+          </AppText>
+
+          <AppText
+            variant="body"
+            color="textSecondary"
+            align="center"
+          >
+            Your recent income and expenses will
+            appear here once you start tracking
+            your finances.
+          </AppText>
+        </AppCard>
+      </View>
+
+      {/* Dashboard Footer */}
+
+      <AppText
+        variant="caption"
+        color="textMuted"
+        align="center"
+      >
+        Your money. Your control.
+      </AppText>
+    </ScreenContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});
