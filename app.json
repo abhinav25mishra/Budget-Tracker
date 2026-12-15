@@ -41,7 +41,8 @@
         {
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true,
