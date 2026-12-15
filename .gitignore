@@ -41,3 +41,25 @@ example
 # generated native folders
 /ios
 /android
+
+# Private Budget Tracker data
+.env
+.env.*
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.csv
+*.pdf
+*.jks
+*.keystore
+*.pem
+*.key
+*.p12
+*.apk
+*.aab
+budget-tracker-backup*
+budget-tracker-recovery*
+.budget-tracker-backups/

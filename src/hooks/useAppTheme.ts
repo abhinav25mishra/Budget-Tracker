@@ -1,6 +1,7 @@
+import { loadThemePreference, saveThemePreference } from '@/services/themePreferenceService';
 // Budget Tracker - Application Theme Management
 
-import { useColorScheme } from 'react-native';
+import { Alert, useColorScheme } from 'react-native';
 import { create } from 'zustand';
 
 import {
@@ -14,16 +15,34 @@ import {
 
 interface ThemeState {
   mode: ThemeMode;
+  loaded: boolean;
+  loadMode: () => Promise<void>;
   setMode: (mode: ThemeMode) => void;
 }
 
-// Global theme store
+let writes = Promise.resolve();
 
 export const useThemeStore = create<ThemeState>((set) => ({
   mode: 'system',
+  loaded: false,
+
+  loadMode: async () => {
+    try {
+      set({ mode: await loadThemePreference() });
+    } catch (error) {
+      if (__DEV__) console.warn('Theme loading failed:', error);
+    } finally {
+      set({ loaded: true });
+    }
+  },
 
   setMode: (mode) => {
-    set({ mode });
+    writes = writes.then(async () => {
+      await saveThemePreference(mode);
+      set({ mode });
+    }).catch(() => {
+      Alert.alert('Unable to save theme', 'Please try again.');
+    });
   },
 }));
 

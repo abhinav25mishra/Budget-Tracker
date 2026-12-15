@@ -1,10 +1,12 @@
-// Budget Tracker - Root Application Layout
-
 import { useEffect } from 'react';
+import { syncRechargeNotifications } from '@/services/rechargeNotifications';
 
 import {
   ActivityIndicator,
+  Button,
+  Text,
   View,
+  StyleSheet,
 } from 'react-native';
 
 import {
@@ -20,94 +22,164 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { useFonts } from 'expo-font';
 
-import { useAppTheme } from '@/hooks/useAppTheme';
+import { useAppTheme, useThemeStore } from '@/hooks/useAppTheme';
+
+import { useFinanceStore } from '@/store/useFinanceStore';
 
 export default function RootLayout() {
-  const {
-    colors,
-    isDark,
-  } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
-  // Load the Ionicons font before rendering
-  // the application's navigation and screens.
+  const themeLoaded = useThemeStore(state => state.loaded);
+  const loadMode = useThemeStore(state => state.loadMode);
+
 
   const [fontsLoaded, fontError] = useFonts({
     ...Ionicons.font,
   });
 
-  // Report font-loading results.
+  const status = useFinanceStore(
+    state => state.status
+  );
+
+  const error = useFinanceStore(
+    state => state.error
+  );
+
+  const initialize = useFinanceStore(
+    state => state.initialize
+  );
 
   useEffect(() => {
-    if (fontError) {
+    void initialize();
+  }, [initialize]);
+
+
+
+
+  useEffect(() => {
+    if (status === 'ready') void loadMode();
+  }, [status, loadMode]);
+
+
+  useEffect(() => {
+    if (status !== 'ready') return;
+
+    void syncRechargeNotifications().catch(error => {
+      if (__DEV__) {
+        console.warn('[Recharge reminders]', error);
+      }
+    });
+  }, [status]);
+
+
+  useEffect(() => {
+    if (fontError && __DEV__) {
       console.error(
-        '[Budget Tracker] Icon font loading failed:',
+        '[Budget Tracker] Icon loading failed:',
         fontError
       );
-    } else if (fontsLoaded) {
-      console.log(
-        '[Budget Tracker] Ionicons font loaded successfully.'
-      );
     }
-  }, [fontsLoaded, fontError]);
+  }, [fontError]);
 
-  // Display a loading indicator while
-  // the icon font is being loaded.
+  const baseTheme = isDark
+    ? DarkTheme
+    : DefaultTheme;
 
-  if (!fontsLoaded && !fontError) {
+  const navigationTheme = {
+    ...baseTheme,
+
+    dark: isDark,
+
+    colors: {
+      ...baseTheme.colors,
+      primary: colors.primary,
+      background: colors.background,
+      card: colors.surface,
+      text: colors.text,
+      border: colors.border,
+      notification: colors.error,
+    },
+  };
+
+  if (status === 'error') {
     return (
       <View
-        style={{
-          flex: 1,
-
-          alignItems: 'center',
-
-          justifyContent: 'center',
-
-          backgroundColor: colors.background,
-        }}
+        style={[
+          styles.screen,
+          { backgroundColor: colors.background },
+        ]}
       >
-        <StatusBar
-          style={isDark ? 'light' : 'dark'}
-        />
+        <StatusBar style={isDark ? 'light' : 'dark'} />
 
-        <ActivityIndicator
-          size="large"
+        <Text
+          style={[
+            styles.title,
+            { color: colors.error },
+          ]}
+        >
+          Unable to start Budget Tracker
+        </Text>
+
+        <Text
+          style={[
+            styles.message,
+            { color: colors.textMuted },
+          ]}
+        >
+          {__DEV__ && error
+            ? error
+            : 'Your data could not be loaded. Please try again.'}
+        </Text>
+
+        <Button
+          title="Try Again"
           color={colors.primary}
-          accessibilityLabel="Loading application"
+          onPress={() => {
+            void initialize();
+          }}
         />
       </View>
     );
   }
 
-  // Configure the navigation theme.
+  if (
+    status !== 'ready' || !themeLoaded ||
+    (!fontsLoaded && !fontError)
+  ) {
+    return (
+      <View
+        style={[
+          styles.screen,
+          { backgroundColor: colors.background },
+        ]}
+      >
+        <StatusBar style={isDark ? 'light' : 'dark'} />
 
-  const baseNavigationTheme = isDark
-    ? DarkTheme
-    : DefaultTheme;
+        <ActivityIndicator
+          size="large"
+          color={colors.primary}
+        />
 
-  const navigationTheme = {
-    ...baseNavigationTheme,
+        <Text
+          style={[
+            styles.title,
+            { color: colors.text },
+          ]}
+        >
+          Budget Tracker
+        </Text>
 
-    dark: isDark,
-
-    colors: {
-      ...baseNavigationTheme.colors,
-
-      primary: colors.primary,
-
-      background: colors.background,
-
-      card: colors.surface,
-
-      text: colors.text,
-
-      border: colors.border,
-
-      notification: colors.error,
-    },
-  };
-
-  // Render the application.
+        <Text
+          style={[
+            styles.message,
+            { color: colors.textMuted },
+          ]}
+        >
+          Preparing your financial data...
+        </Text>
+      </View>
+    );
+  }
 
   return (
     <ThemeProvider value={navigationTheme}>
@@ -137,3 +209,25 @@ export default function RootLayout() {
     </ThemeProvider>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    gap: 20,
+  },
+
+  title: {
+    fontSize: 24,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+
+  message: {
+    fontSize: 15,
+    lineHeight: 23,
+    textAlign: 'center',
+  },
+});

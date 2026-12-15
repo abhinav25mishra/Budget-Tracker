@@ -8,6 +8,8 @@ import {
 } from 'react-native';
 
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import type { Href } from 'expo-router';
 
 import AppCard from '@/components/ui/AppCard';
 import AppText from '@/components/ui/AppText';
@@ -24,6 +26,7 @@ type MenuItem = {
   title: string;
   description: string;
   icon: IconName;
+  route?: '/accounts' | '/categories' | '/goals' | '/recharges';
 };
 
 type MenuSection = {
@@ -38,14 +41,16 @@ const financialTools: MenuSection = {
 
   items: [
     {
-      title: 'Accounts and transfers',
-      description: 'Manage cash and bank accounts',
-      icon: 'wallet-outline',
+      title: 'Categories',
+      description: 'Manage income and expense categories',
+      icon: 'pricetag-outline',
+      route: '/categories',
     },
     {
       title: 'Savings goals',
       description: 'Save towards your future goals',
       icon: 'flag-outline',
+      route: '/goals',
     },
     {
       title: 'Envelope jars',
@@ -53,9 +58,10 @@ const financialTools: MenuSection = {
       icon: 'layers-outline',
     },
     {
-      title: 'Recurring transactions',
-      description: 'Manage repeated income and expenses',
-      icon: 'repeat-outline',
+      title: 'Recharge Tracker',
+      description: 'Track recharge validity and expiry dates',
+      icon: 'phone-portrait-outline',
+      route: '/recharges',
     },
     {
       title: 'Subscription radar',
@@ -105,11 +111,6 @@ const securitySettings: MenuSection = {
   title: 'Security and privacy',
 
   items: [
-    {
-      title: 'App lock',
-      description: 'Protect access with PIN or biometrics',
-      icon: 'lock-closed-outline',
-    },
     {
       title: 'Privacy settings',
       description: 'Manage your financial privacy',
@@ -185,6 +186,12 @@ function SettingsSection({
     layout,
   } = useAppTheme();
 
+  const activeItems = section.items.filter(item => item.route);
+
+  if (activeItems.length === 0) {
+    return null;
+  }
+
   return (
     <View style={{ gap: spacing.md }}>
       <AppText variant="title">
@@ -198,7 +205,7 @@ function SettingsSection({
           overflow: 'hidden',
         }}
       >
-        {section.items.map((item, index) => (
+        {activeItems.map((item, index) => (
           <View key={item.title}>
             {index > 0 && (
               <View
@@ -210,9 +217,15 @@ function SettingsSection({
               />
             )}
 
-            <View
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !item.route }}
+              disabled={!item.route}
+              onPress={() => {
+                if (item.route) router.push(item.route as Href);
+              }}
               accessibilityLabel={
-                `${item.title}. ${item.description}. Coming soon.`
+                `${item.title}. ${item.description}${item.route ? '' : '. Coming soon.'}`
               }
               style={{
                 flexDirection: 'row',
@@ -257,12 +270,11 @@ function SettingsSection({
                   {item.description}
                 </AppText>
 
-                <AppText
-                  variant="caption"
-                  color="textMuted"
-                >
-                  Coming soon
-                </AppText>
+                {!item.route && (
+                  <AppText variant="caption" color="textMuted">
+                    Coming soon
+                  </AppText>
+                )}
               </View>
 
               <Ionicons
@@ -270,7 +282,7 @@ function SettingsSection({
                 size={18}
                 color={colors.textMuted}
               />
-            </View>
+            </Pressable>
           </View>
         ))}
       </AppCard>
@@ -490,8 +502,7 @@ export default function MoreScreen() {
             variant="caption"
             color="textMuted"
           >
-            Theme preferences will be saved
-            permanently after database integration.
+            Theme preferences are saved on this device.
           </AppText>
         </AppCard>
       </View>
