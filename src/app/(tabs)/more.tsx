@@ -121,33 +121,6 @@ const securitySettings: MenuSection = {
 
 // Data Management
 
-const dataManagement: MenuSection = {
-  title: 'Data management',
-
-  items: [
-    {
-      title: 'Export CSV',
-      description: 'Export transaction spreadsheet data',
-      icon: 'document-text-outline',
-    },
-    {
-      title: 'Export PDF',
-      description: 'Generate financial reports',
-      icon: 'document-outline',
-    },
-    {
-      title: 'Backup data',
-      description: 'Create a local backup',
-      icon: 'download-outline',
-    },
-    {
-      title: 'Restore backup',
-      description: 'Recover previously saved data',
-      icon: 'cloud-upload-outline',
-    },
-  ],
-};
-
 // Theme Options
 
 const themeOptions: {
@@ -511,9 +484,7 @@ export default function MoreScreen() {
 
       <SettingsSection section={securitySettings} />
 
-      {/* Data Management */}
 
-      <SettingsSection section={dataManagement} />
 
       {/* About Application */}
 
@@ -619,7 +590,7 @@ export default function MoreScreen() {
           color="textMuted"
           align="center"
         >
-          Development version
+          Version 1.0.1
         </AppText>
 
         <AppText
